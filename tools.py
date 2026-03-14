@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 from langchain_core.tools import tool
 from ddgs import DDGS
 import trafilatura
@@ -65,3 +66,31 @@ def write_report(filename: str, content: str) -> str:
         return f"Звіт успішно збережено за шляхом: {filepath}"
     except Exception as e:
         return f"Помилка збереження файлу: {str(e)}"
+
+@tool
+def get_current_time() -> str:
+    """
+    Повертає поточний місцевий час та дату.
+    Використовуй цей інструмент, коли користувач запитує щось відносно поточного часу (наприклад, актуальні новини за сьогодні).
+    """
+    now = datetime.now()
+    return f"Поточний час та дата: {now.strftime('%Y-%m-%d %H:%M:%S')}"
+
+
+@tool
+def read_local_file(filepath: str) -> str:
+    """
+    Читає вміст локального файлу (наприклад, .md, .txt) за заданим шляхом.
+    Корисно, якщо потрібно проаналізувати вже існуючий звіт.
+    """
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            content = f.read()
+            # Обрізаємо занадто великі файли
+            if len(content) > settings.max_url_content_length:
+                return content[:settings.max_url_content_length] + "\n... [ТЕКСТ ОБРІЗАНО ЧЕРЕЗ ЛІМІТ]"
+            return content
+    except FileNotFoundError:
+        return f"Помилка: Файл не знайдено за шляхом {filepath}"
+    except Exception as e:
+        return f"Помилка читання файлу: {str(e)}"
