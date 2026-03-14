@@ -10,7 +10,7 @@ class Settings(BaseSettings):
 
     max_search_results: int = 5
     max_url_content_length: int = 5000
-    output_dir: str = "output"
+    output_dir: str = "example_output"
     max_iterations: int = 10
 
     # Правильний синтаксис конфігурації для Pydantic V2
