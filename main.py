@@ -22,15 +22,37 @@ def main():
             print("Goodbye!")
             break
 
-        # Додаємо config=config у виклик stream
+        # Виклик агента з потоковим виводом проміжних кроків
         for chunk in agent.stream(
                 {"messages": [("user", user_input)]},
                 config=config,
         ):
-            if "agent" in chunk and "messages" in chunk["agent"]:
-                for msg in chunk["agent"]["messages"]:
-                    if hasattr(msg, "content") and msg.content:
-                        print(f"\nAgent: {msg.content}")
+            # Проходимося по вузлах графа (agent або tools)
+            for node_name, state in chunk.items():
+                messages = state.get("messages", [])
+                # Беремо останнє повідомлення з поточного стану
+                if not messages:
+                    continue
+
+                msg = messages[-1]
+
+                if node_name == "agent":
+                    # Якщо агент щось каже текстом
+                    if msg.content:
+                        print(f"\n🤖 Агент: {msg.content}")
+
+                    # Якщо агент вирішив використати інструмент (tool calling)
+                    if hasattr(msg, "tool_calls") and msg.tool_calls:
+                        for tc in msg.tool_calls:
+                            print(f"\n🛠️ Агент викликає: {tc['name']}")
+                            print(f"   Параметри: {tc['args']}")
+
+                elif node_name == "tools":
+                    # Коли інструмент відпрацював і повернув результат
+                    # Обрізаємо вивід до 150 символів, щоб не засмічувати консоль
+                    snippet = str(msg.content).replace('\n', ' ')[:150]
+                    print(f"\n✅ Інструмент {msg.name} повернув результат:")
+                    print(f"   {snippet}...")
 
 if __name__ == "__main__":
     main()
