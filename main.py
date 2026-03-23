@@ -1,4 +1,5 @@
 from agent import agent
+from config import settings
 
 def main():
     print("Research Agent (type 'exit' to quit)")
@@ -6,7 +7,10 @@ def main():
 
     # Створюємо конфігурацію сесії.
     # thread_id може бути будь-яким унікальним рядком.
-    config = {"configurable": {"thread_id": "session_1"}}
+    config = {
+        "configurable": {"thread_id": "session_1"},
+        "recursion_limit": settings.max_iterations
+    }
 
     while True:
         try:

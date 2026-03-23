@@ -8,7 +8,7 @@ import trafilatura
 from config import settings
 
 @tool
-def web_search(query: str) -> list[dict]:
+def web_search(query: str) -> str:
     """
     Виконує пошук в інтернеті за запитом.
     Повертає список знайдених сторінок із заголовком (title), посиланням (href) та коротким описом (body).
@@ -16,11 +16,17 @@ def web_search(query: str) -> list[dict]:
     """
     try:
         # DDGS().text повертає генератор словників
-        results = DDGS().text(query, max_results=settings.max_search_results)
-        return list(results)
+        results = list(DDGS().text(query, max_results=settings.max_search_results))
+        res_str = str(results)
+        
+        # Context Engineering: обрізаємо текст, щоб не переповнити пам'ять агента
+        if len(res_str) > settings.max_url_content_length:
+            return res_str[:settings.max_url_content_length] + "\n... [ТЕКСТ ОБРІЗАНО ЧЕРЕЗ ЛІМІТ]"
+            
+        return res_str
     except Exception as e:
         # Повертаємо помилку текстом, щоб агент не впав і міг змінити стратегію
-        return [{"error": f"Помилка пошуку: {str(e)}"}]
+        return f"Помилка пошуку: {str(e)}"
 
 
 @tool
